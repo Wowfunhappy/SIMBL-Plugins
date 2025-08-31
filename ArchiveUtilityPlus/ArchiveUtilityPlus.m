@@ -163,7 +163,7 @@ static NSDictionary *readArchiveUtilityPreferences() {
 - (BOOL)isDearchivable:(NSString *)path whichController:(id *)controller isPrimaryArchive:(BOOL)isPrimary {
 	NSString *extension = [[path pathExtension] lowercaseString];
 	
-	NSArray *supportedFormats = @[@"7z", @"rar", @"xz", @"lzh", @"lha", @"lzma", @"zst", @"tzst", @"cab", @"arj", @"ar"];
+	NSArray *supportedFormats = @[@"7z", @"rar", @"xz", @"txz", @"lzh", @"lha", @"lzma", @"zst", @"tzst", @"cab", @"arj", @"ar"];
 	
 	if ([supportedFormats containsObject:extension] && controller) {
 		NSString *className = nil;
@@ -173,6 +173,8 @@ static NSDictionary *readArchiveUtilityPreferences() {
 			className = @"BAHDecompressorRAR";
 		} else if ([extension isEqualToString:@"xz"]) {
 			className = @"BAHDecompressorXZ";
+		} else if ([extension isEqualToString:@"txz"]) {
+			className = @"BAHDecompressorTXZ";
 		} else if ([extension isEqualToString:@"lzh"]) {
 			className = @"BAHDecompressorLZH";
 		} else if ([extension isEqualToString:@"lha"]) {
@@ -215,6 +217,7 @@ static void registerUTIHandlers() {
 		@"7z": @"org.7-zip.7-zip-archive",
 		@"rar": @"com.rarlab.rar-archive",
 		@"xz": @"org.tukaani.xz-archive",
+		@"txz": @"org.tukaani.xz-tar-archive",
 		@"lzh": @"public.archive.lzh",
 		@"lha": @"public.archive.lha",
 		@"lzma": @"org.tukaani.lzma-archive",
@@ -254,6 +257,7 @@ static void registerUTIHandlers() {
 	createDecompressorClass("BAHDecompressor7z", (IMP)extractArchive);
 	createDecompressorClass("BAHDecompressorRAR", (IMP)extractArchive);
 	createDecompressorClass("BAHDecompressorXZ", (IMP)extractArchive);
+	createDecompressorClass("BAHDecompressorTXZ", (IMP)extractArchive);
 	createDecompressorClass("BAHDecompressorLZH", (IMP)extractArchive);
 	createDecompressorClass("BAHDecompressorLHA", (IMP)extractArchive);
 	createDecompressorClass("BAHDecompressorLZMA", (IMP)extractArchive);

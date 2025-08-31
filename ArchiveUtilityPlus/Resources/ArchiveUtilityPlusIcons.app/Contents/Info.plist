@@ -80,21 +80,41 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>public.archive.lzh</string>
+			<string>org.tukaani.xz-archive</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
 				<string>public.archive</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>LZH Archive</string>
+			<string>XZ Archive</string>
+			<key>UTTypeIconFile</key>
+			<string>xz</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>xz</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>public.archive.txz</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.archive</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>TXZ Archive</string>
 			<key>UTTypeIconFile</key>
 			<string>Generic</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>lzh</string>
+					<string>txz</string>
 				</array>
 			</dict>
 		</dict>
