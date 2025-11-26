@@ -1,13 +1,18 @@
 #import <AppKit/AppKit.h>
 #import "ZKSwizzle.h"
+#import <objc/runtime.h>
 
-static void LogMethod(NSString *className, NSString *method) {
-	NSLog(@"KeynoteScrollPresentation: %@.%@ called", className, method);
-}
+// Notification sent when the current slide changes during presentation
+// userInfo contains:
+//   @"slideUniqueIdentifier" - NSString, stable identifier for the slide (persists across sessions)
+NSString *const KeynoteSlideDidChangeNotification = @"KeynoteSlideDidChangeNotification";
 
 @interface NSObject (KeynotePrivateMethods)
 - (id)movieRendererAtPoint:(NSPoint)point;
 - (BOOL)p_mouseEventIsInHyperlink:(NSEvent *)event hitObject:(id *)hitObject hitRep:(id *)hitRep hitInfo:(id *)hitInfo;
+
+// KNSlideNode methods
+- (NSString *)uniqueIdentifier;
 @end
 
 @interface KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView : NSView @end
@@ -20,9 +25,8 @@ static const NSTimeInterval scrollDebounceInterval = 0.01; // debounce
 
 -(void)mouseMoved:(NSEvent *)event {
 	// Prevent cursor changes that interfere with the WacomOverlay app I use for teaching.
-	
+
 	// Check if mouse is over a hyperlink
-	SEL hyperlinkSel = NSSelectorFromString(@"p_mouseEventIsInHyperlink:hitObject:hitRep:hitInfo:");
 	BOOL overHyperlink = [self p_mouseEventIsInHyperlink:event hitObject:nil hitRep:nil hitInfo:nil];
 	if (overHyperlink) {
 		// Over a hyperlink
@@ -105,10 +109,44 @@ static const NSTimeInterval scrollDebounceInterval = 0.01; // debounce
 @end
 
 
+// Swizzle KNPlaybackSession to post notifications on slide change
+// Used by Wacom Overlay app, could potentially be used by other apps.
+@interface KeynoteScrollPresentation_KNPlaybackSession : NSObject @end
+@implementation KeynoteScrollPresentation_KNPlaybackSession
+
+- (void)p_setCurrentSlideNode:(id)slideNode {
+	// Call original implementation first
+	ZKOrig(void, slideNode);
+
+	if (!slideNode) {
+		return;
+	}
+
+	// Get slide identifier
+	NSString *uniqueIdentifier = [slideNode uniqueIdentifier];
+	if (!uniqueIdentifier) {
+		return;
+	}
+
+	// Build userInfo dictionary
+	NSDictionary *userInfo = @{@"slideUniqueIdentifier": uniqueIdentifier};
+
+	// Post notification via distributed notification center for cross-app communication
+	[[NSDistributedNotificationCenter defaultCenter]
+		postNotificationName:KeynoteSlideDidChangeNotification
+		object:nil
+		userInfo:userInfo
+		deliverImmediately:YES];
+}
+
+@end
+
+
 @implementation NSObject (main)
 
 + (void)load {
 	ZKSwizzle(KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView, KNMacAnimatedPlaybackContainerView);
+	ZKSwizzle(KeynoteScrollPresentation_KNPlaybackSession, KNPlaybackSession);
 }
 
 @end
