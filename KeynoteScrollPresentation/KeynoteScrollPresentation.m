@@ -13,6 +13,13 @@ NSString *const KeynoteSlideDidChangeNotification = @"KeynoteSlideDidChangeNotif
 
 // KNSlideNode methods
 - (NSString *)uniqueIdentifier;
+
+// KNMacPlaybackPresentationController methods
+- (BOOL)p_isCoveringFullScreenDocumentWindow;
+- (void)stopPresentation;
+
+// KNMacDocumentWindowController methods
+- (id)playbackPresentationController;
 @end
 
 @interface KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView : NSView @end
@@ -142,11 +149,61 @@ static const NSTimeInterval scrollDebounceInterval = 0.01; // debounce
 @end
 
 
+// Allow Dock and menu bar to appear during presentation, if presenting in a fullscreen space.
+@interface KeynoteScrollPresentation_KNMacPlaybackPresentationController : NSObject @end
+@implementation KeynoteScrollPresentation_KNMacPlaybackPresentationController
+
+- (NSApplicationPresentationOptions)p_applicationPresentationOptions {
+	NSApplicationPresentationOptions orig = (NSApplicationPresentationOptions)ZKOrig(NSApplicationPresentationOptions);
+
+	// Only modify when the "Allow Mission Control..." preference is enabled
+	if (![[NSUserDefaults standardUserDefaults] boolForKey:@"KNPlaybackPresentationAllowSystemScreenOverlays"]) {
+		return orig;
+	}
+
+	// Only modify when presenting in a fullscreen space
+	if (![self p_isCoveringFullScreenDocumentWindow]) {
+		return orig;
+	}
+
+	// Remove HideDock (fullscreen spaces auto-hide dock anyway)
+	if (orig & NSApplicationPresentationHideDock) {
+		orig &= ~NSApplicationPresentationHideDock;
+	}
+
+	// Remove HideMenuBar (fullscreen spaces auto-hide menu bar anyway)
+	if (orig & NSApplicationPresentationHideMenuBar) {
+		orig &= ~NSApplicationPresentationHideMenuBar;
+	}
+
+	return orig;
+}
+
+@end
+
+
+// End presentation when exiting fullscreen via menu bar (which no longer auto hides per above).
+@interface KeynoteScrollPresentation_KNMacDocumentWindowController : NSObject @end
+@implementation KeynoteScrollPresentation_KNMacDocumentWindowController
+
+- (void)windowWillExitFullScreen:(NSNotification *)notification {
+	id presentationController = [self playbackPresentationController];
+	if (presentationController && [presentationController p_isCoveringFullScreenDocumentWindow]) {
+		[presentationController stopPresentation];
+	}
+	ZKOrig(void, notification);
+}
+
+@end
+
+
 @implementation NSObject (main)
 
 + (void)load {
 	ZKSwizzle(KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView, KNMacAnimatedPlaybackContainerView);
 	ZKSwizzle(KeynoteScrollPresentation_KNPlaybackSession, KNPlaybackSession);
+	ZKSwizzle(KeynoteScrollPresentation_KNMacPlaybackPresentationController, KNMacPlaybackPresentationController);
+	ZKSwizzle(KeynoteScrollPresentation_KNMacDocumentWindowController, KNMacDocumentWindowController);
 }
 
 @end
