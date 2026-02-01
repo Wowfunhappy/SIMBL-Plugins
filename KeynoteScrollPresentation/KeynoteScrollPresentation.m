@@ -25,40 +25,9 @@ NSString *const KeynoteSlideDidChangeNotification = @"KeynoteSlideDidChangeNotif
 @interface KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView : NSView @end
 @implementation KeynoteScrollPresentation_KNMacAnimatedPlaybackContainerView
 
-static BOOL wasOverHyperlink = NO;
 static BOOL preventNavigation = YES;
 static NSTimeInterval lastScrollTime = 0;
 static const NSTimeInterval scrollDebounceInterval = 0.01; // debounce
-
--(void)mouseMoved:(NSEvent *)event {
-	// Prevent cursor changes that interfere with the WacomOverlay app I use for teaching.
-
-	// Check if mouse is over a hyperlink
-	BOOL overHyperlink = [self p_mouseEventIsInHyperlink:event hitObject:nil hitRep:nil hitInfo:nil];
-	if (overHyperlink) {
-		// Over a hyperlink
-		wasOverHyperlink = YES;
-		ZKOrig(void, event);
-		return;
-	} else if (wasOverHyperlink) {
-		// Just left a hyperlink - call original once to reset cursor
-		wasOverHyperlink = NO;
-		ZKOrig(void, event);
-		return;
-	}
-	
-	// Check if mouse is over a movie
-	if ([[NSUserDefaults standardUserDefaults] boolForKey:@"KNShowMovieHUDWhenMouseOver"]) {
-		id playbackController = object_getIvar(self, class_getInstanceVariable([self class], "mPlaybackController"));
-		NSPoint mouseLocation = [self convertPoint:[event locationInWindow] fromView:nil];
-		if ([playbackController movieRendererAtPoint:mouseLocation]) {
-			ZKOrig(void, event);
-			return;
-		}
-	}
-		
-	// Do nothing
-}
 
 // Prevent clicking to go to the next slide (unless it's from us)
 - (void)mouseDown:(NSEvent *)theEvent {
