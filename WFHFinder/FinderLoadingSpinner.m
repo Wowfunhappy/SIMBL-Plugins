@@ -87,7 +87,7 @@ static NSMutableDictionary *pendingSpinners = nil;
             }
             
             // Schedule spinner to show after 1 second
-            NSTimer *timer = [NSTimer scheduledTimerWithTimeInterval:1.0
+            NSTimer *timer = [NSTimer scheduledTimerWithTimeInterval:0.5
                                                               target:self
                                                             selector:@selector(showSpinnerForTimer:)
                                                             userInfo:@{@"view": browserView}
