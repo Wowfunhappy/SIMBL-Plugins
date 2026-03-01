@@ -148,6 +148,17 @@ static const NSTimeInterval scrollDebounceInterval = 0.01; // debounce
 	return orig;
 }
 
+- (void)p_suspendPresentation {	
+	if (
+		[self p_isCoveringFullScreenDocumentWindow] &&
+		[[NSUserDefaults standardUserDefaults] boolForKey:@"KNPlaybackPresentationAllowSystemScreenOverlays"]
+	) {
+		return;
+	}
+	
+	ZKOrig(void);
+}
+
 @end
 
 
