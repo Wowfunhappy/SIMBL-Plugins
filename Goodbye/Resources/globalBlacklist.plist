@@ -12,6 +12,7 @@
 	<!--Technical Issues-->
 	<string>com.apple.ScreenSharing</string>
 	<string>org.mozilla.firefox</string>
+	<string>org.mozilla.momiji</string>
 
 </array>
 </plist>
